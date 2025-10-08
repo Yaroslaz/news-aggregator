@@ -1,9 +1,15 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [
-    {
-      "path": "/api/fetch-news",
-      "schedule": "*/30 * * * *"
+  "functions": {
+    "app/api/fetch-news/route.ts": {
+      "maxDuration": 30
+    },
+    "app/api/create-summaries/route.ts": {
+      "maxDuration": 300
     }
-  ]
+  },
+  "build": {
+    "env": {
+      "NEXT_TELEMETRY_DISABLED": "1"
+    }
+  }
 }
