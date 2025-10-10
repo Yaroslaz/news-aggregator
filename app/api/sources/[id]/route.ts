@@ -1,27 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-// Включаем статический импорт, чтобы избежать повторного await import
-// Если 'supabase' экспортирован как названный экспорт, используйте:
+// Включаем статический импорт
 import { supabase } from '@/lib/supabase' 
-
-// Определяем интерфейс для контекста маршрута
-interface RouteContext {
-  params: {
-    id: string
-  }
-}
 
 export async function PATCH(
   request: NextRequest,
-  // 💡 ИСПРАВЛЕНИЕ: Используем 'context: RouteContext' вместо деструктуризации
-  context: RouteContext 
+  // 💡 ИСПРАВЛЕНИЕ: Используем 'any' для обхода ошибки компилятора Next.js
+  { params }: any 
 ) {
   try {
     const { enabled } = await request.json()
-    // Извлекаем params из context
-    const { params } = context
-    
-    // Если вы предпочитаете использовать динамический импорт, замените 
-    // const { supabase } = await import('@/lib/supabase')
     
     const { error } = await supabase
       .from('news_sources')
@@ -39,16 +26,10 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  // 💡 ИСПРАВЛЕНИЕ: Используем 'context: RouteContext' вместо деструктуризации
-  context: RouteContext 
+  // 💡 ИСПРАВЛЕНИЕ: Используем 'any' для обхода ошибки компилятора Next.js
+  { params }: any 
 ) {
   try {
-    // Извлекаем params из context
-    const { params } = context
-    
-    // Если вы предпочитаете использовать динамический импорт, замените 
-    // const { supabase } = await import('@/lib/supabase')
-    
     const { error } = await supabase
       .from('news_sources')
       .delete()
