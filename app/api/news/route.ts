@@ -1,41 +1,46 @@
-// app/api/news/route.ts
-import { NextRequest } from 'next/server'
-import { getNews } from '@/lib/database'
+import { NextRequest, NextResponse } from 'next/server'
 
 export async function GET(request: NextRequest) {
   try {
+    const { supabase } = await import('@/lib/supabase')
     const { searchParams } = new URL(request.url)
-
-    const keyword = searchParams.get('q') || undefined
-    const sourceIdParam = searchParams.get('source')
-    const limitParam = searchParams.get('limit')
-
-    const sourceId = sourceIdParam ? parseInt(sourceIdParam) : undefined
-    const limit = limitParam ? Math.min(parseInt(limitParam), 100) : 25 // Для первой страницы 25
-
-    if (sourceIdParam && isNaN(sourceId!)) {
-      return new Response(JSON.stringify({ error: 'Неверный параметр source' }), { status: 400 })
+    
+    const query = searchParams.get('q')
+    const limit = parseInt(searchParams.get('limit') || '25')
+    
+    let dbQuery = supabase
+      .from('news_items')
+      .select(`
+        *,
+        news_sources!inner (
+          id,
+          name,
+          category,
+          enabled
+        )
+      `)
+      .eq('news_sources.enabled', true) // КРИТИЧНО: Только включенные источники
+      .order('pub_date', { ascending: false })
+      .limit(limit)
+    
+    if (query && query.trim()) {
+      dbQuery = dbQuery.or(
+        `title.ilike.%${query}%,description.ilike.%${query}%,summary.ilike.%${query}%`
+      )
     }
-
-    // Ограничиваем вывод
-    const filters: { keyword?: string; sourceId?: number; limit?: number } = { keyword, limit }
-    if (sourceId) filters.sourceId = sourceId
-
-    const news = await getNews(filters)
-
-    return new Response(
-      JSON.stringify({
-        items: news,
-        count: news.length,
-        timestamp: new Date().toISOString()
-      }),
-      { status: 200 }
-    )
-
+    
+    const { data: items, error } = await dbQuery
+    
+    if (error) throw error
+    
+    return NextResponse.json({
+      items: items || [],
+      count: items?.length || 0,
+      timestamp: new Date().toISOString()
+    })
+    
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: 'Ошибка получения новостей' }),
-      { status: 500 }
-    )
+    console.error('Error fetching news:', error)
+    return NextResponse.json({ error: 'Failed to fetch news' }, { status: 500 })
   }
 }

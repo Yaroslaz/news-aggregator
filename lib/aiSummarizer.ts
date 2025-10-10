@@ -148,7 +148,7 @@ function createCompleteSummary(text: string, title: string): string {
   }
   
   // В крайнем случае - создаем из заголовка
-  return title + '. Информация будет дополнена.'
+  return title + ''
 }
 
 export async function summarizeNews(
