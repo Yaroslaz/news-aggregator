@@ -1,14 +1,27 @@
-
 import { NextRequest, NextResponse } from 'next/server'
+// Импортируйте ваш supabase из нужного места
+import { supabase } from '@/lib/supabase' 
+
+// Определяем интерфейс для контекста маршрута, содержащего динамические параметры
+interface RouteContext {
+  params: {
+    id: string
+  }
+}
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  // Используем деструктуризацию, но с явным типом RouteContext
+  { params }: RouteContext
 ) {
   try {
     const { enabled } = await request.json()
-    const { supabase } = await import('@/lib/supabase')
     
+    // Внимание: Если вы используете 'import("@/lib/supabase")', 
+    // убедитесь, что ваш импорт выглядит как:
+    // const { supabase } = await import('@/lib/supabase')
+    // В данном примере я предполагаю, что supabase импортирован выше.
+
     const { error } = await supabase
       .from('news_sources')
       .update({ enabled })
@@ -25,10 +38,11 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  // Используем деструктуризацию, но с явным типом RouteContext
+  { params }: RouteContext
 ) {
   try {
-    const { supabase } = await import('@/lib/supabase')
+    // Внимание: Снова предполагается, что supabase импортирован выше.
     
     const { error } = await supabase
       .from('news_sources')
