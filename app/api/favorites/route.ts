@@ -93,8 +93,6 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Ошибка удаления из избранного' }, { status: 500 })
     }
 
-    // при insert() data — массив созданных записей; при delete() data — удалённые записи
-
 
     if (error) {
       console.error('Ошибка удаления из избранного:', error)
