@@ -1,6 +1,8 @@
 'use client'
 
 import React, { useState } from 'react'
+import { ThemeToggle } from '../app/ThemeToggle'
+import { FavoritesManager } from './FavoritesManager'
 
 interface Source {
   id: string
@@ -20,6 +22,7 @@ export function SourceManager({ onSourceAdded }: SourceManagerProps) {
   const [adding, setAdding] = useState(false)
   const [saving, setSaving] = useState(false)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  const [activeTab, setActiveTab] = useState<'sources' | 'favorites'>('sources')
   const [newSource, setNewSource] = useState({
     name: '',
     url: '',
@@ -79,9 +82,9 @@ export function SourceManager({ onSourceAdded }: SourceManagerProps) {
   }
 
   const toggleSource = (sourceId: string, currentEnabled: boolean) => {
-    setSources(prev => 
-      prev.map(source => 
-        source.id === sourceId 
+    setSources(prev =>
+      prev.map(source =>
+        source.id === sourceId
           ? { ...source, enabled: !currentEnabled }
           : source
       )
@@ -136,209 +139,299 @@ export function SourceManager({ onSourceAdded }: SourceManagerProps) {
   }, [])
 
   return (
-    <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-200/50 p-6">
-      {/* Форма добавления источника */}
-      <div className="mb-8">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">Добавить новый источник</h3>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Название источника
-            </label>
-            <input
-              type="text"
-              value={newSource.name}
-              onChange={(e) => setNewSource({ ...newSource, name: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900 placeholder-gray-500"
-              placeholder="Например: РБК"
-            />
-          </div>
+    <div 
+      className="rounded-lg shadow-md p-6 space-y-6"
+      style={{ backgroundColor: 'var(--bg-block)' }}
+    >
+      {/* Заголовок с вкладками и кнопкой переключения темы */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => setActiveTab('sources')}
+            className="px-4 py-2 text-sm font-medium rounded-lg transition-colors"
+            style={{
+              backgroundColor: activeTab === 'sources' ? '#3b82f6' : 'transparent',
+              color: activeTab === 'sources' ? 'white' : 'var(--text-default)'
+            }}
+          >
+            <svg className="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Источники ({sources.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('favorites')}
+            className="px-4 py-2 text-sm font-medium rounded-lg transition-colors"
+            style={{
+              backgroundColor: activeTab === 'favorites' ? '#3b82f6' : 'transparent',
+              color: activeTab === 'favorites' ? 'white' : 'var(--text-default)'
+            }}
+          >
+            <svg className="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            Избранные
+          </button>
+        </div>
+        <ThemeToggle />
+      </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              URL RSS ленты
-            </label>
-            <input
-              type="url"
-              value={newSource.url}
-              onChange={(e) => setNewSource({ ...newSource, url: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900 placeholder-gray-500"
-              placeholder="https://example.com/rss"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Категория
-            </label>
-            <select
-              value={newSource.category}
-              onChange={(e) => setNewSource({ ...newSource, category: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900"
+      {/* Контент вкладок */}
+      {activeTab === 'sources' ? (
+        <div className="space-y-6">
+          {/* Форма добавления источника */}
+          <div 
+            className="rounded-lg p-4"
+            style={{ backgroundColor: 'var(--bg-block-alt)' }}
+          >
+            <h3 
+              className="text-lg font-medium mb-4"
+              style={{ color: 'var(--text-header)' }}
             >
-              {categories.map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-          </div>
+              Добавить новый источник
+            </h3>
 
-          <div className="flex flex-col justify-end">
-            {error && (
-              <div className="text-red-600 text-sm mb-2 p-2 bg-red-50 rounded border border-red-200">{error}</div>
-            )}
-            {adding ? (
-              <button
-                disabled
-                className="px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed flex items-center justify-center"
-              >
-                <svg className="animate-spin h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Добавление...
-              </button>
-            ) : (
+            <div className="space-y-4">
+              <div>
+                <label 
+                  className="block text-sm font-medium mb-1"
+                  style={{ color: 'var(--text-default)' }}
+                >
+                  Название источника
+                </label>
+                <input
+                  type="text"
+                  value={newSource.name}
+                  onChange={(e) => setNewSource({ ...newSource, name: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  style={{
+                    backgroundColor: 'var(--bg-block)',
+                    color: 'var(--text-default)',
+                    borderColor: 'var(--border-color)'
+                  }}
+                  placeholder="Например: РБК"
+                />
+              </div>
+
+              <div>
+                <label 
+                  className="block text-sm font-medium mb-1"
+                  style={{ color: 'var(--text-default)' }}
+                >
+                  URL RSS ленты
+                </label>
+                <input
+                  type="url"
+                  value={newSource.url}
+                  onChange={(e) => setNewSource({ ...newSource, url: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  style={{
+                    backgroundColor: 'var(--bg-block)',
+                    color: 'var(--text-default)',
+                    borderColor: 'var(--border-color)'
+                  }}
+                  placeholder="https://example.com/rss"
+                />
+              </div>
+
+              <div>
+                <label 
+                  className="block text-sm font-medium mb-1"
+                  style={{ color: 'var(--text-default)' }}
+                >
+                  Категория
+                </label>
+                <select
+                  value={newSource.category}
+                  onChange={(e) => setNewSource({ ...newSource, category: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  style={{
+                    backgroundColor: 'var(--bg-block)',
+                    color: 'var(--text-default)',
+                    borderColor: 'var(--border-color)'
+                  }}
+                >
+                  {categories.map(cat => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+              </div>
+
+              {error && (
+                <div 
+                  className="border px-4 py-3 rounded-lg"
+                  style={{
+                    backgroundColor: 'rgba(248, 113, 113, 0.1)',
+                    color: '#dc2626',
+                    borderColor: 'rgba(248, 113, 113, 0.3)'
+                  }}
+                >
+                  {error}
+                </div>
+              )}
+
               <button
                 onClick={addSource}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center"
+                disabled={adding}
+                className="w-full font-medium py-2 px-4 rounded-lg transition-colors disabled:opacity-50"
+                style={{
+                  backgroundColor: '#2563eb',
+                  color: 'white'
+                }}
               >
-                <svg className="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                Добавить источник
+                {adding ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Добавление...
+                  </>
+                ) : (
+                  'Добавить источник'
+                )}
               </button>
+            </div>
+          </div>
+
+          {/* Кнопка сохранения изменений */}
+          {hasUnsavedChanges && (
+            <div 
+              className="border rounded-lg p-4"
+              style={{
+                backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                borderColor: 'rgba(251, 191, 36, 0.3)'
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-medium" style={{ color: '#d97706' }}>
+                  У вас есть несохраненные изменения
+                </span>
+                <button
+                  onClick={saveChanges}
+                  disabled={saving}
+                  className="font-medium py-2 px-4 rounded-lg transition-colors disabled:opacity-50"
+                  style={{
+                    backgroundColor: '#d97706',
+                    color: 'white'
+                  }}
+                >
+                  {saving ? (
+                    <>
+                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Сохранение...
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      Сохранить изменения
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Список источников */}
+          <div>
+            {loading ? (
+              <div className="text-center py-8">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <p className="mt-2" style={{ color: 'var(--text-subheader)' }}>
+                  Загрузка источников...
+                </p>
+              </div>
+            ) : sources.length === 0 ? (
+              <div className="text-center py-8" style={{ color: 'var(--text-subheader)' }}>
+                <svg className="mx-auto h-12 w-12 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                </svg>
+                <h3 className="text-sm font-medium" style={{ color: 'var(--text-header)' }}>
+                  Источники не найдены
+                </h3>
+                <p className="mt-1 text-sm">Добавьте первый источник новостей</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {sources.map((source) => (
+                  <div 
+                    key={source.id} 
+                    className="flex items-center justify-between p-4 rounded-lg"
+                    style={{ backgroundColor: 'var(--bg-block-alt)' }}
+                  >
+                    <div className="flex items-center space-x-3 flex-1 min-w-0">
+                      <div 
+                        className="w-3 h-3 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: source.enabled ? '#10b981' : 'var(--text-subheader)' }}
+                      ></div>
+                      <div className="flex-1 min-w-0">
+                        <h4 
+                          className="text-sm font-medium truncate"
+                          style={{ color: 'var(--text-header)' }}
+                        >
+                          {source.name}
+                        </h4>
+                        <div className="mt-1 text-xs space-y-1" style={{ color: 'var(--text-subheader)' }}>
+                          <div className="flex items-center space-x-2">
+                            <span style={{ color: source.enabled ? '#10b981' : 'var(--text-subheader)' }}>
+                              {source.enabled ? '● Включен' : '○ Отключен'}
+                            </span>
+                            <span>•</span>
+                            <span>{source.category}</span>
+                          </div>
+                          <div className="truncate max-w-xs" title={source.url}>
+                            {source.url}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center space-x-2 flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleSource(source.id, source.enabled)}
+                        className="flex-shrink-0 relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                        style={{
+                          backgroundColor: source.enabled ? '#10b981' : '#6b7280'
+                        }}
+                        role="switch"
+                        aria-checked={source.enabled}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
+                            source.enabled ? 'translate-x-6' : 'translate-x-1'
+                          }`}
+                        />
+                      </button>
+
+                      <button
+                        onClick={() => deleteSource(source.id)}
+                        className="flex-shrink-0 p-1 rounded transition-colors"
+                        style={{ 
+                          color: '#dc2626',
+                          backgroundColor: 'rgba(248, 113, 113, 0.1)' 
+                        }}
+                        title="Удалить источник"
+                      >
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>
-      </div>
-
-      {/* Кнопка сохранения изменений */}
-      {hasUnsavedChanges && (
-        <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <svg className="h-5 w-5 text-yellow-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z" />
-              </svg>
-              <span className="text-yellow-800">У вас есть несохраненные изменения</span>
-            </div>
-            <button
-              onClick={saveChanges}
-              disabled={saving}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-green-400 transition-colors flex items-center"
-            >
-              {saving ? (
-                <>
-                  <svg className="animate-spin h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
-                  Сохранение...
-                </>
-              ) : (
-                <>
-                  <svg className="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  Сохранить изменения
-                </>
-              )}
-            </button>
-          </div>
-        </div>
+      ) : (
+        <FavoritesManager />
       )}
-
-      {/* Список существующих источников */}
-      <div>
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">
-          Источники ({sources.length})
-        </h3>
-        
-        {loading ? (
-          <div className="text-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-            <div>Загрузка источников...</div>
-          </div>
-        ) : sources.length === 0 ? (
-          <div className="text-center py-8">
-            <svg className="h-12 w-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2.5 2.5 0 00-2.5-2.5H15" />
-            </svg>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Источники не найдены</h3>
-            <p className="text-gray-500">Добавьте первый источник новостей</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {sources.map((source) => (
-              <div 
-                key={source.id} 
-                className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className="flex items-start mb-3">
-                  {/* Простой индикатор слева от названия */}
-                  <div className={`w-3 h-3 rounded-full mr-3 mt-1 flex-shrink-0 ${
-                    source.enabled ? 'bg-green-500' : 'bg-gray-400'
-                  }`} />
-                  
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-gray-900 truncate">
-                      {source.name}
-                    </h4>
-                  </div>
-                  
-                  {/* Кнопки управления */}
-                  <div className="flex items-center space-x-2">
-                    {/* Переключатель */}
-                    <button
-                      onClick={() => toggleSource(source.id, source.enabled)}
-                      className={`flex-shrink-0 relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                        source.enabled ? 'bg-green-600' : 'bg-gray-200'
-                      }`}
-                      role="switch"
-                      aria-checked={source.enabled}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          source.enabled ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-                    
-                    {/* Кнопка удаления */}
-                    <button
-                      onClick={() => deleteSource(source.id)}
-                      className="flex-shrink-0 p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
-                      title="Удалить источник"
-                    >
-                      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-                
-                <div className="space-y-2">
-                  <div className="flex items-center flex-wrap gap-2">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                      source.enabled 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-gray-100 text-gray-600'
-                    }`}>
-                      {source.enabled ? '● Включен' : '○ Отключен'}
-                    </span>
-                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                      {source.category}
-                    </span>
-                  </div>
-                  
-                  <p className="text-sm text-gray-500 break-all">
-                    {source.url}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   )
 }

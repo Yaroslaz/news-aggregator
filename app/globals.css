@@ -3,6 +3,37 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --bg-page: #f8fafc;
+  --bg-header: rgba(255,255,255,0.9);
+  --bg-footer: #ffffff;
+  --bg-block: #ffffff;
+  --bg-block-alt: #c9c9c91f;
+  --bg-block-alt-card: #e7e7e7;
+  --bg-block-alt-fav: #b8adad1f;
+  --bg-card: #ffffff;
+  --text-header: #081022;
+  --text-subheader: #66717E;
+  --text-default: #171717;
+  --border-color: rgba(229, 231, 235, 1);
+  --border-light: rgba(229, 231, 235, 0.5);
+}
+
+:root.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --bg-page: #0a0a0a;
+  --bg-header: rgba(31,41,55,0.9);
+  --bg-footer: #1f2937;
+  --bg-block: #1f2937;
+  --bg-block-alt: #374151;
+  --bg-block-alt-card: #505864;
+  --bg-card: #374151;
+  --bg-block-alt-fav: #b8adad1f;
+  --text-header: #ededed;
+  --text-subheader: #9ca3af;
+  --text-default: #ededed;
+  --border-color: rgba(75, 85, 99, 1);
+  --border-light: rgba(75, 85, 99, 0.3);
 }
 
 @theme inline {
@@ -12,19 +43,182 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--bg-page);
+  color: var(--text-default);
+  font-family: Arial, Helvetica, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Применяем переменные к основным элементам */
+header {
+  background: var(--bg-header) !important;
+  color: var(--text-header) !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  border-color: var(--border-light) !important;
 }
+
+footer {
+  background: var(--bg-footer) !important;
+  color: var(--text-subheader) !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  border-color: var(--border-light) !important;
+}
+
 .bg-blue-600 {
   background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
   transition: width 0.5s;
+}
+
+/* Исправления для тёмной темы */
+.dark .bg-white {
+  background-color: var(--bg-block) !important;
+}
+
+
+.dark .bg-blue-100 {
+  background-color: #313272!important;
+}
+
+.dark .text-blue-800 {
+  color: var(--color-blue-50)!important;
+}
+
+.dark .bg-blue-50 {
+  background-color: var(--color-blue-900)!important;
+}
+
+.dark .text-blue-600 {
+  color: var(--color-blue-100)!important;
+}
+.dark .bg-white\/60,
+.dark .bg-white\/80,
+.dark .bg-white\/90 {
+  background-color: var(--bg-header) !important;
+}
+
+.dark .bg-gray-50 {
+  background-color: var(--bg-block-alt) !important;
+}
+
+.dark .bg-gray-100 {
+  background-color: var(--bg-block-alt) !important;
+}
+
+.dark .bg-gray-200 {
+  background-color: var(--bg-block-alt) !important;
+}
+
+.dark .text-gray-900 {
+  color: var(--text-header) !important;
+}
+
+.dark .text-gray-800 {
+  color: var(--text-header) !important;
+}
+
+.dark .text-gray-700 {
+  color: var(--text-default) !important;
+}
+
+.dark .text-gray-600 {
+  color: var(--text-subheader) !important;
+}
+
+.dark .text-gray-500 {
+  color: var(--text-subheader) !important;
+}
+
+/* Убираем белые обводки в тёмной теме */
+.dark .border-gray-200,
+.dark .border-gray-100 {
+  border-color: var(--border-light) !important;
+}
+
+.dark .border-gray-300 {
+  border-color: var(--border-color) !important;
+}
+
+.dark .border-t,
+.dark .border-b,
+.dark .border {
+  border-color: var(--border-light) !important;
+}
+
+/* Убираем shadow в тёмной теме или делаем его менее заметным */
+.dark .shadow-lg,
+.dark .shadow-md,
+.dark .shadow-sm {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Исправления для карточек новостей */
+.dark .from-blue-50 {
+  --tw-gradient-from: var(--bg-block-alt) !important;
+}
+
+.dark .to-indigo-100 {
+  --tw-gradient-to: var(--bg-block) !important;
+}
+
+.dark .bg-red-50 {
+  background-color: rgba(127, 29, 29, 0.3) !important;
+}
+
+.dark .bg-yellow-50 {
+  background-color: rgba(120, 113, 108, 0.3) !important;
+}
+
+.dark .placeholder-gray-500::placeholder {
+  color: var(--text-subheader) !important;
+}
+
+/* Специальные стили для карточек */
+.news-card {
+  background: var(--bg-card);
+  border-color: var(--border-light);
+  transition: all 0.3s ease;
+}
+
+.dark .news-card:hover {
+  background: var(--bg-block-alt);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+}
+
+/* Стили для блока источников */
+.sources-block {
+  background: var(--bg-block) !important;
+  color: var(--text-default) !important;
+  border-color: var(--border-light) !important;
+}
+
+.sources-form {
+  background: var(--bg-block-alt) !important;
+  color: var(--text-default) !important;
+}
+
+.sources-item {
+  background: var(--bg-block-alt) !important;
+  color: var(--text-default) !important;
+}
+
+/* Исправления для форм */
+.dark input[type="text"],
+.dark input[type="url"],
+.dark select,
+.dark textarea {
+  background-color: var(--bg-block-alt) !important;
+  color: var(--text-default) !important;
+  border-color: var(--border-color) !important;
+}
+
+.dark input[type="text"]::placeholder,
+.dark input[type="url"]::placeholder,
+.dark textarea::placeholder {
+  color: var(--text-subheader) !important;
+}
+
+/* Убираем backdrop-blur эффекты которые могут создавать артефакты */
+.dark .backdrop-blur-md {
+  backdrop-filter: none !important;
 }
