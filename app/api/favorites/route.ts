@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
 
@@ -76,30 +75,30 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'ID или ссылка обязательны' }, { status: 400 })
     }
 
-    const query = supabase.from('favorites')
-
+    // ИСПРАВЛЕНО: правильная инициализация и типизация
+    let result;
     if (id) {
-      query.delete().eq('id', id)
+      result = await supabase
+        .from('favorites')
+        .delete()
+        .eq('id', id)
+    } else if (link) {
+      result = await supabase
+        .from('favorites')
+        .delete()
+        .eq('link', link)
     } else {
-      query.delete().eq('link', link)
+      return NextResponse.json({ error: 'Не указан ID или ссылка' }, { status: 400 })
     }
 
-    const { data, error } = await supabase
-      .from('favorites')
-      .delete() // или .insert(), .select(), .patch()
+    const { data, error } = result
 
     if (error) {
       console.error('Ошибка удаления из избранного:', error)
       return NextResponse.json({ error: 'Ошибка удаления из избранного' }, { status: 500 })
     }
 
-
-    if (error) {
-      console.error('Ошибка удаления из избранного:', error)
-      return NextResponse.json({ error: 'Ошибка удаления из избранного' }, { status: 500 })
-    }
-
-    return NextResponse.json({ message: 'Удалено из избранного' })
+    return NextResponse.json({ message: 'Удалено из избранного', deleted: data })
   } catch (error) {
     console.error('Серверная ошибка:', error)
     return NextResponse.json({ error: 'Серверная ошибка' }, { status: 500 })
