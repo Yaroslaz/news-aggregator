@@ -84,7 +84,17 @@ export async function DELETE(request: NextRequest) {
       query.delete().eq('link', link)
     }
 
-    const { error } = await query
+    const { data, error } = await supabase
+      .from('favorites')
+      .delete() // или .insert(), .select(), .patch()
+
+    if (error) {
+      console.error('Ошибка удаления из избранного:', error)
+      return NextResponse.json({ error: 'Ошибка удаления из избранного' }, { status: 500 })
+    }
+
+    // при insert() data — массив созданных записей; при delete() data — удалённые записи
+
 
     if (error) {
       console.error('Ошибка удаления из избранного:', error)
